@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>LLM Risks Report for the AI Agentic Application</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b1120;
+      color: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 82% 4%, rgb(91 74 190 / 22%), transparent 34rem),
+        #0b1120;
+    }
+
+    button, input { font: inherit; }
+
+    .page {
+      width: min(100% - 40px, 1000px);
+      margin: 0 auto;
+      padding: 48px 0 64px;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #a5b4fc;
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid #49418d;
+      border-radius: 10px;
+      background: #211b46;
+      color: #c4b5fd;
+      font-size: 18px;
+    }
+
+    .hero {
+      padding: 58px 0 38px;
+      max-width: 760px;
+    }
+
+    h1 {
+      margin: 0;
+      color: #f9fafb;
+      font-size: clamp(36px, 6vw, 58px);
+      letter-spacing: -.045em;
+      line-height: 1.08;
+    }
+
+    .summary {
+      margin: 24px 0 0;
+      max-width: 700px;
+      color: #aab4c5;
+      font-size: 18px;
+      line-height: 1.75;
+    }
+
+    .panel {
+      margin-top: 20px;
+      padding: 28px;
+      border: 1px solid #263248;
+      border-radius: 18px;
+      background: rgb(17 24 39 / 88%);
+      box-shadow: 0 24px 80px rgb(0 0 0 / 18%);
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .panel-heading h2 {
+      margin: 0;
+      color: #f3f4f6;
+      font-size: 19px;
+      letter-spacing: -.02em;
+    }
+
+    .panel p, .help {
+      color: #aab4c5;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .panel p { margin: 0 0 20px; }
+
+    .upload-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .file-field {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 9px;
+      color: #e5e7eb;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      background: #0b1120;
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+
+    input[type="file"]::file-selector-button {
+      margin-right: 12px;
+      padding: 7px 10px;
+      border: 1px solid #4b5563;
+      border-radius: 7px;
+      background: #1f2937;
+      color: #e5e7eb;
+      cursor: pointer;
+    }
+
+    .help {
+      margin: 0;
+      color: #8390a5;
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .primary-button {
+      padding: 11px 17px;
+      border: 1px solid #7565d7;
+      border-radius: 9px;
+      background: #5947b5;
+      color: white;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .primary-button:hover:not(:disabled) { background: #6856c8; }
+    .primary-button:disabled { cursor: wait; opacity: .65; }
+
+    .status {
+      color: #aab4c5;
+      font-size: 13px;
+    }
+
+    .report-actions {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .secondary-button {
+      padding: 8px 11px;
+      border: 1px solid #3b4960;
+      border-radius: 8px;
+      background: #182235;
+      color: #dbe3ef;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .secondary-button:hover { background: #243149; }
+
+    .error {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border: 1px solid #7f303a;
+      border-radius: 9px;
+      background: #351c26;
+      color: #fecaca;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .error[hidden] { display: none; }
+
+    .summary-output {
+      min-height: 120px;
+      margin: 16px 0 0;
+      padding: 18px;
+      border: 1px solid #29364b;
+      border-radius: 10px;
+      background: #0b1120;
+      color: #d3dbea;
+      font: 14px/1.7 ui-sans-serif, system-ui, sans-serif;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .summary-output h3 { margin: 0 0 10px; color: #f3f4f6; }
+    .summary-output p, .summary-output ul { margin: 8px 0 14px; }
+    .summary-table-wrap {
+      overflow-x: auto;
+      margin: 12px 0 22px;
+      border: 1px solid #29364b;
+      border-radius: 10px;
+    }
+
+    .summary-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .summary-table th, .summary-table td {
+      min-width: 130px;
+      padding: 12px 14px;
+      border-bottom: 1px solid #29364b;
+      vertical-align: top;
+    }
+
+    .summary-table th { background: #151e2f; color: #cbd5e1; }
+    .summary-table tr:last-child td { border-bottom: 0; }
+
+    .report-meta {
+      min-height: 20px;
+      margin: -8px 0 18px;
+      color: #8390a5;
+      font-size: 13px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid #29364b;
+    }
+
+    .tab {
+      margin-bottom: -1px;
+      padding: 12px 15px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: #9aa7bc;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab[aria-selected="true"] {
+      border-bottom-color: #a78bfa;
+      color: #ddd6fe;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 16px;
+      border: 1px solid #29364b;
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th, td {
+      min-width: 120px;
+      padding: 13px 14px;
+      border-bottom: 1px solid #263248;
+      vertical-align: top;
+      line-height: 1.55;
+    }
+
+    th {
+      background: #151e2f;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    td { color: #c5cedc; }
+    tr:last-child td { border-bottom: 0; }
+    .evidence-item + .evidence-item { margin-top: 7px; }
+    .empty-row { color: #8390a5; text-align: center; }
+    [hidden] { display: none !important; }
+
+    .footer {
+      margin-top: 22px;
+      color: #758197;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 600px) {
+      .page { width: min(100% - 28px, 1000px); padding-top: 28px; }
+      .hero { padding: 45px 0 28px; }
+      .panel { padding: 22px; }
+      .report-actions { margin-left: 0; }
+      .tab { padding: 11px 9px; font-size: 12px; }
+      .actions { align-items: flex-start; flex-direction: column; }
+      .panel-heading { align-items: flex-start; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topline"><span class="mark" aria-hidden="true">⌘</span> AI Agent Security</div>
+    <section class="hero" aria-labelledby="page-title">
+      <h1 id="page-title">LLM Risks Report for the AI Agentic Application</h1>
+      <p class="summary">
+        An LLM risks report generation tool for AI agentic applications. It
+        currently scans applications written in Python for potential threats,
+        using the OWASP Top 10 for LLM Applications as a reference. Support for
+        agentic applications built with other programming languages may be added
+        in the future.
+      </p>
+    </section>
+
+    <section class="panel" aria-labelledby="upload-heading">
+      <div class="panel-heading">
+        <h2 id="upload-heading">Upload files</h2>
+      </div>
+      <p>Scan one Python file or upload a ZIP project. ZIPs can include multiple Python files and requirements manifests.</p>
+      <form id="scan-form" enctype="multipart/form-data">
+        <div class="upload-fields">
+          <label class="file-field" for="source-file">
+            Single Python source <span class="help">Optional · .py · maximum 2 MB</span>
+            <input id="source-file" name="source_file" type="file" accept=".py">
+          </label>
+          <label class="file-field" for="project-file">
+            Python project ZIP <span class="help">Optional · .zip · maximum 10 MB</span>
+            <input id="project-file" name="project_file" type="file" accept=".zip">
+          </label>
+          <label class="file-field" for="manifest-file">
+            Extra requirements manifest <span class="help">Optional · .txt or .in · maximum 2 MB</span>
+            <input id="manifest-file" name="manifest_file" type="file" accept=".txt,.in">
+          </label>
+        </div>
+        <div class="actions">
+          <button class="primary-button" id="scan-button" type="submit">Generate LLM risks report</button>
+          <span class="status" id="scan-status" aria-live="polite">Ready to scan</span>
+        </div>
+        <div class="error" id="error-message" role="alert" hidden></div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="report-heading">
+      <div class="panel-heading">
+        <h2 id="report-heading">LLM Risks Report</h2>
+        <div class="report-actions" id="report-actions" hidden>
+          <button class="secondary-button" id="download-html" type="button">Download HTML</button>
+          <button class="secondary-button" id="download-json" type="button">Download JSON</button>
+        </div>
+      </div>
+      <p class="report-meta" id="report-meta">Upload a Python file or ZIP project to generate a report.</p>
+      <div class="tabs" role="tablist" aria-label="Report sections">
+        <button class="tab" id="findings-tab" type="button" role="tab" aria-selected="true" aria-controls="findings-panel">
+          OWASP LLM Risks
+        </button>
+        <button class="tab" id="supply-tab" type="button" role="tab" aria-selected="false" aria-controls="supply-panel" tabindex="-1">
+          Supply Chain Dependency
+        </button>
+        <button class="tab" id="summary-tab" type="button" role="tab" aria-selected="false" aria-controls="summary-panel" tabindex="-1">
+          Summary: Review Suggestion
+        </button>
+      </div>
+      <section id="findings-panel" role="tabpanel" aria-labelledby="findings-tab">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>File</th><th>OWASP ID</th><th>Threat category</th><th>Status</th><th>Evidence</th><th>Recommended action</th></tr>
+            </thead>
+            <tbody id="findings-body">
+              <tr><td class="empty-row" colspan="6">No report generated yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section id="supply-panel" role="tabpanel" aria-labelledby="supply-tab" hidden>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>File</th><th>Asset</th><th>Status</th><th>Evidence</th><th>Suggested action</th></tr>
+            </thead>
+            <tbody id="supply-body">
+              <tr><td class="empty-row" colspan="5">No report generated yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section id="summary-panel" role="tabpanel" aria-labelledby="summary-tab" hidden>
+        <p>
+          Generate a concise review summary from this report using the configured
+          local Ollama model. Only report JSON is sent; source files are not.
+        </p>
+        <div class="actions">
+          <button class="primary-button" id="generate-summary" type="button" disabled>
+            Generate review summary
+          </button>
+          <span class="status" id="summary-status" aria-live="polite">Scan a file or project first.</span>
+        </div>
+        <div class="error" id="summary-error" role="alert" hidden></div>
+        <div class="summary-output" id="summary-output" aria-live="polite">The AI-generated review suggestion will appear here.</div>
+      </section>
+    </section>
+    <p class="footer">The scanner reads Python source without executing it. Findings are heuristic review prompts, not confirmed vulnerabilities.</p>
+  </main>
+  <script>
+    const form = document.getElementById("scan-form");
+    const scanButton = document.getElementById("scan-button");
+    const scanStatus = document.getElementById("scan-status");
+    const errorMessage = document.getElementById("error-message");
+    const reportMeta = document.getElementById("report-meta");
+    const sourceInput = document.getElementById("source-file");
+    const projectInput = document.getElementById("project-file");
+    const manifestInput = document.getElementById("manifest-file");
+    const reportActions = document.getElementById("report-actions");
+    const summaryButton = document.getElementById("generate-summary");
+    const summaryStatus = document.getElementById("summary-status");
+    const summaryError = document.getElementById("summary-error");
+    const summaryOutput = document.getElementById("summary-output");
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    let currentReport = null;
+    const findingColumns = [
+      { key: "file", label: "File" },
+      { key: "id", label: "OWASP ID" },
+      { key: "title", label: "Threat category" },
+      { key: "status", label: "Status" },
+      { key: "evidence", label: "Evidence" },
+      { key: "recommendation", label: "Recommended action" },
+    ];
+    const supplyColumns = [
+      { key: "file", label: "File" },
+      { key: "asset", label: "Asset" },
+      { key: "status", label: "Status" },
+      { key: "evidence", label: "Evidence" },
+      { key: "suggestion", label: "Suggested action" },
+    ];
+
+    function selectTab(selectedTab) {
+      tabs.forEach((tab) => {
+        const selected = tab === selectedTab;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+      });
+    }
+
+    tabs.forEach((tab) => tab.addEventListener("click", () => selectTab(tab)));
+
+    function displayValue(value) {
+      if (Array.isArray(value)) {
+        return value.map((entry) => {
+          if (entry && typeof entry === "object") {
+            return (entry.line == null ? "" : "Line " + entry.line + ": ")
+              + (entry.signal || JSON.stringify(entry));
+          }
+          return String(entry);
+        });
+      }
+      if (value && typeof value === "object") {
+        return [JSON.stringify(value)];
+      }
+      return [value == null ? "—" : String(value)];
+    }
+
+    function renderTable(bodyId, columns, rows) {
+      const body = document.getElementById(bodyId);
+      body.replaceChildren();
+      if (!rows.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.className = "empty-row";
+        cell.colSpan = columns.length;
+        cell.textContent = "No data reported.";
+        row.appendChild(cell);
+        body.appendChild(row);
+        return;
+      }
+
+      rows.forEach((item) => {
+        const row = document.createElement("tr");
+        columns.forEach((column) => {
+          const cell = document.createElement("td");
+          const values = displayValue(item[column.key]);
+          values.forEach((value) => {
+            const line = document.createElement("div");
+            line.className = "evidence-item";
+            line.textContent = value;
+            cell.appendChild(line);
+          });
+          if (!values.length) {
+            cell.textContent = "None";
+          }
+          row.appendChild(cell);
+        });
+        body.appendChild(row);
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[character]);
+    }
+
+    function exportTable(columns, rows) {
+      const headings = columns.map((column) => "<th>" + escapeHtml(column.label) + "</th>").join("");
+      const body = rows.map((item) => {
+        const cells = columns.map((column) => {
+          const value = displayValue(item[column.key]).map(escapeHtml).join("<br>");
+          return "<td>" + value + "</td>";
+        }).join("");
+        return "<tr>" + cells + "</tr>";
+      }).join("");
+      return "<table><thead><tr>" + headings + "</tr></thead><tbody>" + body + "</tbody></table>";
+    }
+
+    function splitMarkdownTableRow(line) {
+      let text = line.trim();
+      if (text.startsWith("|")) {
+        text = text.slice(1);
+      }
+      if (text.endsWith("|")) {
+        text = text.slice(0, -1);
+      }
+
+      const cells = [];
+      let cell = "";
+      for (let index = 0; index < text.length; index += 1) {
+        if (text[index] === "\\" && text[index + 1] === "|") {
+          cell += "|";
+          index += 1;
+        } else if (text[index] === "|") {
+          cells.push(cell.trim());
+          cell = "";
+        } else {
+          cell += text[index];
+        }
+      }
+      cells.push(cell.trim());
+      return cells;
+    }
+
+    function cleanMarkdownText(value) {
+      return value.replace(/\*\*(.*?)\*\*/g, "$1").replace(/`([^`]*)`/g, "$1");
+    }
+
+    function renderSummary(summary) {
+      summaryOutput.replaceChildren();
+      const lines = summary.split(/\r?\n/);
+      let index = 0;
+
+      while (index < lines.length) {
+        const line = lines[index].trim();
+        const headers = splitMarkdownTableRow(line);
+        const separators = index + 1 < lines.length
+          ? splitMarkdownTableRow(lines[index + 1])
+          : [];
+        const isTable = line.includes("|")
+          && headers.length > 1
+          && separators.length === headers.length
+          && separators.every((cell) => /^:?-{3,}:?$/.test(cell));
+
+        if (isTable) {
+          const wrapper = document.createElement("div");
+          wrapper.className = "summary-table-wrap";
+          const table = document.createElement("table");
+          table.className = "summary-table";
+          const thead = document.createElement("thead");
+          const headerRow = document.createElement("tr");
+          headers.forEach((value) => {
+            const cell = document.createElement("th");
+            cell.textContent = cleanMarkdownText(value);
+            headerRow.appendChild(cell);
+          });
+          thead.appendChild(headerRow);
+          table.appendChild(thead);
+
+          const tbody = document.createElement("tbody");
+          index += 2;
+          while (index < lines.length && lines[index].includes("|")) {
+            const values = splitMarkdownTableRow(lines[index]);
+            if (values.length === headers.length) {
+              const row = document.createElement("tr");
+              values.forEach((value) => {
+                const cell = document.createElement("td");
+                cell.textContent = cleanMarkdownText(value);
+                row.appendChild(cell);
+              });
+              tbody.appendChild(row);
+            }
+            index += 1;
+          }
+          table.appendChild(tbody);
+          wrapper.appendChild(table);
+          summaryOutput.appendChild(wrapper);
+          continue;
+        }
+
+        if (!line) {
+          index += 1;
+          continue;
+        }
+
+        const heading = line.match(/^\*\*(.+?)\*\*$/);
+        if (heading) {
+          const element = document.createElement("h3");
+          element.textContent = cleanMarkdownText(heading[1]);
+          summaryOutput.appendChild(element);
+        } else if (/^[-*]\s+/.test(line)) {
+          const list = document.createElement("ul");
+          while (index < lines.length && /^[-*]\s+/.test(lines[index].trim())) {
+            const item = document.createElement("li");
+            item.textContent = cleanMarkdownText(lines[index].trim().replace(/^[-*]\s+/, ""));
+            list.appendChild(item);
+            index += 1;
+          }
+          summaryOutput.appendChild(list);
+          continue;
+        } else {
+          const paragraph = document.createElement("p");
+          paragraph.textContent = cleanMarkdownText(line);
+          summaryOutput.appendChild(paragraph);
+        }
+        index += 1;
+      }
+    }
+
+    function downloadFile(filename, content, contentType) {
+      const blob = new Blob([content], { type: contentType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadHtmlReport(report) {
+      const title = "LLM Risks Report — " + report.file;
+      const html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+        + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+        + "<title>" + escapeHtml(title) + "</title><style>"
+        + "body{font:15px/1.6 system-ui,sans-serif;max-width:1200px;margin:40px auto;padding:0 20px;color:#172033}"
+        + "h1{font-size:30px}h2{margin-top:36px}p{color:#4b5563}table{width:100%;border-collapse:collapse;margin:16px 0 30px}"
+        + "th,td{border:1px solid #cbd5e1;padding:10px;text-align:left;vertical-align:top}th{background:#f1f5f9}"
+        + "</style></head><body><h1>" + escapeHtml(title) + "</h1><p>Python files scanned: "
+        + escapeHtml((report.files_scanned || []).join(", "))
+        + "</p><p>Findings are heuristic review prompts, not confirmed vulnerabilities.</p>"
+        + "<h2>OWASP LLM Risks</h2>" + exportTable(findingColumns, report.findings)
+        + "<h2>Supply Chain Dependency</h2>" + exportTable(supplyColumns, report.supply_chain)
+        + "</body></html>";
+      downloadFile("llm-risks-report.html", html, "text/html;charset=utf-8");
+    }
+
+    document.getElementById("download-json").addEventListener("click", () => {
+      if (currentReport) {
+        downloadFile(
+          "llm-risks-report.json",
+          JSON.stringify(currentReport, null, 2),
+          "application/json;charset=utf-8"
+        );
+      }
+    });
+
+    document.getElementById("download-html").addEventListener("click", () => {
+      if (currentReport) {
+        downloadHtmlReport(currentReport);
+      }
+    });
+
+    summaryButton.addEventListener("click", async () => {
+      if (!currentReport) {
+        return;
+      }
+
+      summaryButton.disabled = true;
+      summaryError.hidden = true;
+      summaryStatus.textContent = "Generating with local Ollama…";
+      summaryOutput.textContent = "";
+      try {
+        const response = await fetch("/summarize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(currentReport),
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || "Could not generate the review summary.");
+        }
+        renderSummary(result.summary);
+        summaryStatus.textContent = "Generated with " + result.model;
+      } catch (error) {
+        summaryError.textContent = error.message || "Could not generate the review summary.";
+        summaryError.hidden = false;
+        summaryStatus.textContent = "Summary generation failed";
+      } finally {
+        summaryButton.disabled = false;
+      }
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorMessage.hidden = true;
+      const hasSource = sourceInput.files.length === 1;
+      const hasProject = projectInput.files.length === 1;
+      if (hasSource === hasProject) {
+        errorMessage.textContent = "Choose either one Python source file or one project ZIP.";
+        errorMessage.hidden = false;
+        return;
+      }
+      if (hasSource && sourceInput.files[0].size > 2000000) {
+        errorMessage.textContent = "The Python source file must be no larger than 2 MB.";
+        errorMessage.hidden = false;
+        return;
+      }
+      if (hasProject && projectInput.files[0].size > 10000000) {
+        errorMessage.textContent = "The project ZIP must be no larger than 10 MB.";
+        errorMessage.hidden = false;
+        return;
+      }
+      if (manifestInput.files.length && manifestInput.files[0].size > 2000000) {
+        errorMessage.textContent = "The requirements manifest must be no larger than 2 MB.";
+        errorMessage.hidden = false;
+        return;
+      }
+
+      scanButton.disabled = true;
+      scanStatus.textContent = hasProject ? "Scanning project ZIP…" : "Scanning Python file…";
+
+      try {
+        const response = await fetch("/scan", {
+          method: "POST",
+          body: new FormData(form),
+        });
+        const report = await response.json();
+        if (!response.ok) {
+          throw new Error(report.error || "The scan could not be completed.");
+        }
+
+        currentReport = report;
+        renderTable("findings-body", findingColumns, report.findings);
+        renderTable("supply-body", supplyColumns, report.supply_chain);
+        const reviewCount = report.findings.filter((item) =>
+          item.status === "Review signals" || item.status === "Manual review required"
+        ).length;
+        const fileCount = report.files_scanned.length;
+        const scanSummary = report.project_scan
+          ? fileCount + " Python files scanned in " + report.file
+          : "Scanned " + report.file;
+        reportMeta.textContent = scanSummary + " · " + reviewCount + " items need manual review.";
+        reportActions.hidden = false;
+        summaryButton.disabled = false;
+        summaryError.hidden = true;
+        summaryStatus.textContent = "Ready to summarize with local Ollama.";
+        summaryOutput.textContent = "Select “Generate review summary” to analyze this report.";
+        scanStatus.textContent = "Report generated";
+      } catch (error) {
+        errorMessage.textContent = error.message || "The scan could not be completed.";
+        errorMessage.hidden = false;
+        scanStatus.textContent = "Scan failed";
+      } finally {
+        scanButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
